@@ -1,0 +1,339 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>A corrida da tensão e da corrente</title>
+<meta name="claude:search" content="Animação 3D para alunos: em três plataformas, resistência, bobine e condensador, uma esfera amarela (tensão) e uma azul (corrente) correm lado a lado sobre duas ondas. A onda da corrente aparece deslocada: atrasada na bobine, adiantada no condensador, em fase na resistência. Tem cursores de frequência (50 Hz a 10 kHz), R, L e C, com as fórmulas e o cálculo de XL, XC e R, modo DC e uma cena que roda com o rato.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=Orbitron:wght@700&family=Nunito:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: amigável e rigorosa, para alunos de 15 anos; tudo visível sem scroll
+   IDEA: corrida em 3D: duas ondas por plataforma, a da tensão e a da corrente, com as esferas lado a lado
+   PICTURE: cena 3D a toda a altura, picos marcados e seta que mede o atraso/avanço
+   COLOUR and TYPE: noite azul, tensão amarela, corrente azul-celeste; R laranja, L violeta, C verde-água; Fredoka + Nunito
+   LAYOUT: barra lateral com comandos, cursores e fórmulas; cena 3D à direita com título, frequência e assinatura */
+:root{color-scheme:light dark;--bg:light-dark(#f4f7fb,#0a1218);--panel:light-dark(#fff,#111d26);--ink:light-dark(#10202c,#e6eef3);--mut:light-dark(#4a5d6b,#a2b5c2);--line:light-dark(#d5dee6,#24343f);--soft:light-dark(#f2f6fa,#0d1820);--U:#ffb703;--I:#3ec1f0;--acc:light-dark(#0d5c91,#6cc0f5)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.4 Nunito,system-ui,sans-serif;overflow:hidden}
+h1,h2,h3{font-family:Fredoka,Nunito,sans-serif;font-weight:600;line-height:1.1;margin:0}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.app{display:grid;grid-template-columns:350px minmax(0,1fr);height:100vh;height:100dvh}
+aside{background:var(--panel);border-right:1px solid var(--line);padding:10px 14px;display:flex;flex-direction:column;gap:6px;overflow-y:auto}
+aside>*{flex:none}
+button{font:700 15px Nunito,sans-serif;min-height:42px;padding:6px 10px;border-radius:12px;border:2px solid var(--line);background:var(--panel);color:var(--ink);cursor:pointer}
+button:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+button.on{background:var(--acc);border-color:var(--acc);color:var(--panel)}
+.seg{display:grid;grid-template-columns:1fr 1fr;border-radius:12px;overflow:hidden;border:2px solid var(--line)}.seg button{border:0;border-radius:0;font-size:14px}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.big{background:var(--U);border-color:var(--U);color:#2a1d00;font-size:14px;line-height:1.15}
+.sl{display:grid;grid-template-columns:auto 1fr;align-items:center;gap:0 8px}
+.sl label{font-weight:700}.sl output{justify-self:end;font:600 16px Fredoka,sans-serif;color:var(--acc);white-space:nowrap}
+.sl input{grid-column:1/-1;width:100%;accent-color:var(--acc);height:26px;margin:0}
+.sl.off{opacity:.4}
+.spd{display:flex;align-items:center;gap:8px;font-weight:700}.spd input{flex:1;accent-color:var(--acc);height:26px}
+.fcard{background:var(--soft);border:2px solid var(--line);border-radius:12px;padding:8px 10px}
+.cc{border-left:5px solid;background:var(--soft);border-radius:10px;padding:7px 10px}
+.cc h3{font-size:17px;display:flex;justify-content:space-between;gap:8px}
+.cc .sl{margin-top:2px}.cc .sl input{accent-color:currentColor}
+.fx{font:600 14px/1.35 Fredoka,sans-serif;margin:1px 0;overflow-wrap:anywhere}
+.fx b{font-weight:600;color:var(--acc)}
+.xk{display:inline-block;font:600 18px/1 Fredoka,sans-serif;color:#0b1d2b;border-radius:7px;padding:3px 7px}
+.res{display:inline-block;font:700 16px/1 Fredoka,sans-serif;background:#ffd23f;color:#1b1300;border-radius:7px;padding:3px 7px;white-space:nowrap}
+.nt{font-size:13.5px;color:var(--mut);margin:2px 0 0}
+details{font-size:14px}details summary{cursor:pointer;font-weight:700;min-height:30px;color:var(--acc)}
+details p{margin:.3em 0;color:var(--mut)}
+.civil b.w{font:600 22px/1 Fredoka,sans-serif;letter-spacing:.05em}.civil b.w i{font-style:normal;color:var(--acc)}
+#stage{position:relative;background:#0b1d2b;overflow:hidden}
+#stage canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
+.ov{position:absolute;pointer-events:none;color:#eaf3f9;z-index:2}
+.tl{top:14px;left:18px}.tl h1{font-size:clamp(20px,2.2vw,28px);text-shadow:0 2px 8px #0008}
+.lg{display:flex;gap:16px;margin-top:6px;font-weight:700;font-size:15px}.lg span{display:flex;align-items:center;gap:6px}.lg i{width:14px;height:14px;border-radius:50%}
+.tr{top:14px;right:18px;text-align:right}.tr b{display:block;font:600 clamp(24px,2.6vw,34px)/1 Fredoka,sans-serif;color:#fff}.tr small{color:#bcd0de;font-size:14px}
+.sig{bottom:14px;right:16px;font:600 15px Fredoka,sans-serif;background:rgba(8,22,34,.75);border:1px solid #2c4a62;border-radius:999px;padding:6px 14px;color:#ffd77a;letter-spacing:.02em}
+.bl{bottom:16px;left:18px;font-size:13px;color:#9fb6c7}
+#load{position:absolute;inset:0;display:grid;place-items:center;color:#bcd0de;font:600 18px Fredoka,sans-serif}
+@media(max-width:820px){body{overflow:auto}.app{grid-template-columns:minmax(0,1fr);height:auto}#stage{order:-1;height:62vh}aside{border-right:0}.bl{display:none}}
+.home{position:absolute;top:14px;right:16px;z-index:3;font:600 15px Fredoka,sans-serif;color:#eaf3f9;text-decoration:none;background:rgba(8,22,34,.75);border:1px solid #2c4a62;border-radius:999px;padding:8px 16px}.home:hover{background:rgba(13,92,145,.9)}
+</style>
+<div class="app">
+<aside>
+ <div class="seg" role="group" aria-label="Tipo de corrente"><button id="mAC" class="on">Alternada (AC)</button><button id="mDC">Contínua (DC)</button></div>
+ <div class="row"><button id="play">Pausa</button><button id="cam">Repor vista</button></div>
+ <div class="row"><button id="act" class="big">Congelar no topo da tensão</button>
+ <label class="spd">🐢 <input id="spd" type="range" min="0.2" max="1.6" step="0.05" value="0.8" aria-label="Velocidade da animação"> 🐇</label></div>
+ <div class="fcard sl" id="fbox"><label for="iF">Frequência f</label><output id="oF"></output><input id="iF" type="range" min="0" max="1000" step="1"><span class="nt" style="grid-column:1/-1">50 Hz (rede) a 10 kHz · V = 12 V eficaz · altura da onda azul = intensidade da corrente</span></div>
+ <div class="cc" style="border-color:#ff7a45"><h3><span style="color:#ff7a45">Resistência</span></h3>
+  <div class="sl" style="color:#ff7a45"><label for="iR" style="color:var(--ink)">R</label><output id="oR"></output><input id="iR" type="range" min="0" max="1000" step="1"></div>
+  <p class="fx" id="fR1"></p><p class="fx" id="fR2"></p><p class="nt" id="nR"></p></div>
+ <div class="cc" style="border-color:#b794ff"><h3><span style="color:#b794ff">Bobine</span></h3>
+  <div class="sl" style="color:#b794ff"><label for="iL" style="color:var(--ink)">L (indutância)</label><output id="oL"></output><input id="iL" type="range" min="0" max="1000" step="1"></div>
+  <p class="fx" id="fL1"></p><p class="fx" id="fL2"></p><p class="nt" id="nL"></p></div>
+ <div class="cc" style="border-color:#3ad6b0"><h3><span style="color:#3ad6b0">Condensador</span></h3>
+  <div class="sl" style="color:#3ad6b0"><label for="iC" style="color:var(--ink)">C (capacidade)</label><output id="oC"></output><input id="iC" type="range" min="0" max="1000" step="1"></div>
+  <p class="fx" id="fC1"></p><p class="fx" id="fC2"></p><p class="nt" id="nC"></p></div>
+ <details class="civil"><summary>Regra CIVIL e perguntas</summary>
+  <p><b class="w"><i>C</i>I<i>V</i>I<i>L</i></b><br>No <b>C</b>ondensador a <b>I</b> vem antes da <b>V</b>. Na bobine (<b>L</b>) a <b>V</b> vem antes da <b>I</b>.</p>
+  <p><b>1. Na bobine, quem chega primeiro ao topo?</b> A tensão; a corrente chega ¼ de onda depois (atraso de 90°).</p>
+  <p><b>2. Se a frequência aumentar, o que acontece à corrente na bobine?</b> X<sub>L</sub> = 2πfL aumenta, por isso a corrente diminui.</p>
+  <p><b>3. E no condensador?</b> X<sub>C</sub> = 1/(2πfC) diminui, por isso a corrente aumenta.</p>
+  <p><b>4. Em DC, porque pára a corrente no condensador?</b> Em DC f = 0, logo X<sub>C</sub> é infinita: depois de carregado, o condensador é um circuito aberto.</p>
+ </details>
+</aside>
+<main id="stage">
+ <div class="ov tl"><h1>A corrida da tensão e da corrente</h1><div class="lg"><span><i style="background:var(--U)"></i>Tensão V</span><span><i style="background:var(--I)"></i>Corrente I</span></div></div>
+ <div class="ov sig">By Prof. Eng. C. Olivares</div>
+ <a class="home" href="index.html">← Início</a>
+ <div class="ov bl">Arrasta para rodar · roda do rato para aproximar</div>
+ <div id="load">A preparar a cena 3D…</div>
+ <canvas id="c" aria-label="Cena 3D com três plataformas: resistência, bobine e condensador"></canvas>
+</main>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+<script>
+{
+const $=id=>document.getElementById(id),TAU=Math.PI*2,V=12;
+const CSS={R:'#ff7a45',L:'#b794ff',C:'#3ad6b0'},NAME={R:'Resistência',L:'Bobine',C:'Condensador'};
+const PHI={R:0,L:Math.PI/2,C:-Math.PI/2}; // atraso da corrente (rad): + atrasa, − avança
+const S={mode:'AC',play:true,spd:.8,th:0,tdc:0,freeze:false,f:50,R:100,L:.3,C:30e-6,dirty:true,flow:{R:0,L:0,C:0}};
+
+/* ---------- números ---------- */
+const cm=s=>s.replace('.',',');
+const sig=(x,n=3)=>{let s=Number(x.toPrecision(n)).toString();if(s.includes('e'))s=x.toFixed(8).replace(/0+$/,'');return cm(s);};
+const fR=x=>x<1000?sig(x)+' Ω':x<1e6?sig(x/1e3)+' kΩ':sig(x/1e6)+' MΩ';
+const fI=i=>i>=1?sig(i)+' A':i>=1e-3?sig(i*1e3)+' mA':sig(i*1e6)+' µA';
+const fF=f=>f<1000?Math.round(f)+' Hz':sig(f/1e3)+' kHz';
+const fL=L=>L<1?sig(L*1e3)+' mH':sig(L)+' H';
+const fC=C=>C<1e-6?sig(C*1e9)+' nF':sig(C*1e6)+' µF';
+const sciC=C=>C>=1e-6?sig(C*1e6)+'×10⁻⁶':sig(C*1e9)+'×10⁻⁹';
+const fT=t=>t<1e-3?sig(t*1e6)+' µs':t<1?sig(t*1e3)+' ms':sig(t)+' s';
+const lg=(v,a,b)=>a*Math.pow(b/a,v/1000),ilg=(x,a,b)=>Math.round(1000*Math.log(x/a)/Math.log(b/a));
+const SL=[['F','f',50,1e4,fF],['R','R',10,1000,fR],['L','L',1e-3,1,fL],['C','C',1e-7,1e-3,fC]];
+const X=()=>({R:S.R,L:TAU*S.f*S.L,C:1/(TAU*S.f*S.C)});
+const nC=()=>1.5+3.5*Math.log10(S.f/50)/Math.log10(200); // ondas visíveis na pista
+const PER=()=>4.5/Math.sqrt(nC()/1.5);
+const TDC=1.1,iDC=(k,t)=>k==='R'?1:k==='L'?1-Math.exp(-t/TDC):Math.exp(-t/TDC);
+
+function texts(){
+ const x=X(),I={R:V/x.R,L:V/x.L,C:V/x.C};
+ for(const[id,k,a,b,fmt]of SL){$('o'+id).textContent=fmt(S[k]);}
+ $('fbox').classList.toggle('off',S.mode==='DC');$('iF').disabled=S.mode==='DC';
+ const w=`2·π·${sig(S.f,4)} Hz`;
+ if(S.mode==='AC'){
+  $('fR1').innerHTML=`<span class="xk" style="background:#ff7a45">R</span> = <span class="res">${fR(S.R)}</span> (não depende de f)`;
+  $('fR2').innerHTML=`I = V / R = 12 / ${sig(S.R)} = <b>${fI(I.R)}</b>`;
+  $('nR').textContent='Em fase (0°): chegam juntas ao topo.';
+  $('fL1').innerHTML=`<span class="xk" style="background:#b794ff">X<sub>L</sub></span> = 2πfL = 2π × ${sig(S.f,4)} × ${sig(S.L)} = <span class="res">${fR(x.L)}</span>`;
+  $('fL2').innerHTML=`I = V / X<sub>L</sub> = 12 / ${sig(x.L)} = <b>${fI(I.L)}</b>`;
+  $('nL').textContent='Corrente atrasada 90° (chega ¼ de onda depois).';
+  $('fC1').innerHTML=`<span class="xk" style="background:#3ad6b0">X<sub>C</sub></span> = 1/(2πfC) = 1/(2π × ${sig(S.f,4)} × ${sciC(S.C)}) = <span class="res">${fR(x.C)}</span>`;
+  $('fC2').innerHTML=`I = V / X<sub>C</sub> = 12 / ${sig(x.C)} = <b>${fI(I.C)}</b>`;
+  $('nC').textContent='Corrente adiantada 90° (chega ¼ de onda antes).';
+ }else{
+  $('fR1').innerHTML=`R = <b>${fR(S.R)}</b>`;$('fR2').innerHTML=`I = V / R = <b>${fI(I.R)}</b>`;$('nR').textContent='A corrente aparece logo.';
+  $('fL1').innerHTML=`Em DC f = 0 → X<sub>L</sub> = 2·π·0·L = <b>0 Ω</b>`;$('fL2').innerHTML=`τ = L / R = ${sig(S.L)} / ${sig(S.R)} = <b>${fT(S.L/S.R)}</b>`;$('nL').textContent='Sobe devagar (≈5τ); depois é só um fio.';
+  $('fC1').innerHTML=`Em DC f = 0 → X<sub>C</sub> = 1/(2·π·0·C) = <b>∞</b>`;$('fC2').innerHTML=`τ = R·C = ${sig(S.R)} · ${fC(S.C)} = <b>${fT(S.R*S.C)}</b>`;$('nC').textContent='Pára quando fica carregado (circuito aberto).';
+ }
+}
+function sync(){
+ $('mAC').classList.toggle('on',S.mode==='AC');$('mDC').classList.toggle('on',S.mode==='DC');
+ $('play').textContent=S.play?'Pausa':'Continuar';
+ $('act').textContent=S.mode==='AC'?(S.freeze?'À espera do topo…':'Congelar no topo da tensão'):'Ligar outra vez';
+ texts();S.dirty=true;
+}
+for(const[id,k,a,b]of SL){const el=$('i'+id);el.value=ilg(S[k],a,b);el.addEventListener('input',()=>{S[k]=Number(lg(+el.value,a,b).toPrecision(2));sync();});}
+$('mAC').onclick=()=>{S.mode='AC';S.play=true;S.freeze=false;sync();};
+$('mDC').onclick=()=>{S.mode='DC';S.tdc=0;S.play=true;sync();};
+$('play').onclick=()=>{S.play=!S.play;S.freeze=false;sync();};
+$('act').onclick=()=>{if(S.mode==='AC'){S.freeze=true;S.play=true;}else{S.tdc=0;S.play=true;}sync();};
+$('spd').oninput=e=>S.spd=+e.target.value;
+sync();
+
+if(!window.THREE)$('load').textContent='Não foi possível carregar a biblioteca 3D. Verifica a ligação à Internet e recarrega a página.';
+else Promise.all([document.fonts.load('700 100px Orbitron'),document.fonts.load('600 80px Fredoka')]).catch(()=>0).then(()=>document.fonts.ready).then(build);
+
+function build(){
+ $('load').remove();
+ const cv=$('c'),stage=$('stage');
+ const Rn=new THREE.WebGLRenderer({canvas:cv,antialias:true});Rn.setPixelRatio(Math.min(2,window.devicePixelRatio||1));Rn.shadowMap.enabled=true;Rn.shadowMap.type=THREE.PCFSoftShadowMap;
+ const scene=new THREE.Scene();scene.background=new THREE.Color(0x0b1d2b);scene.fog=new THREE.Fog(0x0b1d2b,45,80);
+ const cam=new THREE.PerspectiveCamera(38,1,.1,150);
+ const ctl=new THREE.OrbitControls(cam,cv);ctl.enableDamping=true;ctl.enablePan=false;ctl.minDistance=9;ctl.maxDistance=70;ctl.maxPolarAngle=Math.PI*.47;
+ const target=new THREE.Vector3(-.4,.6,-2.3);let dist=39;
+ const resetCam=()=>{cam.position.copy(new THREE.Vector3(-2,14,12.5).normalize().multiplyScalar(dist).add(target));ctl.target.copy(target);ctl.update();};
+ $('cam').onclick=resetCam;
+
+ scene.add(new THREE.HemisphereLight(0xcfe6ff,0x0b1d2b,.75));
+ const sun=new THREE.DirectionalLight(0xffffff,.85);sun.position.set(6,16,10);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);
+ Object.assign(sun.shadow.camera,{left:-15,right:15,top:17,bottom:-17,near:1,far:55});scene.add(sun);
+ const ground=new THREE.Mesh(new THREE.PlaneGeometry(100,100),new THREE.MeshStandardMaterial({color:0x0d2537,roughness:1}));ground.rotation.x=-Math.PI/2;ground.position.y=-.01;ground.receiveShadow=true;scene.add(ground);
+
+ const label=(text,color,h)=>{const c=document.createElement('canvas'),g=c.getContext('2d');g.font='600 80px Fredoka, sans-serif';const w=Math.ceil(g.measureText(text).width)+44;c.width=w;c.height=120;
+  g.font='600 80px Fredoka, sans-serif';g.textAlign='center';g.textBaseline='middle';g.lineWidth=14;g.strokeStyle='rgba(8,22,34,.9)';g.strokeText(text,w/2,62);g.fillStyle=color;g.fillText(text,w/2,62);
+  const t=new THREE.CanvasTexture(c);t.anisotropy=4;const s=new THREE.Sprite(new THREE.SpriteMaterial({map:t,depthTest:false,transparent:true}));s.scale.set(h*w/120,h,1);s.renderOrder=10;return s;};
+ class Poly extends THREE.Curve{constructor(p){super();this.p=p;}getPoint(u,o=new THREE.Vector3()){const n=this.p.length-1,f=Math.min(n-1e-6,Math.max(0,u*n)),i=Math.floor(f);return o.copy(this.p[i]).lerp(this.p[i+1],f-i);}}
+ const tube=(pts,segs,r,mat)=>{const m=new THREE.Mesh(new THREE.TubeGeometry(new Poly(pts),segs,r,8,false),mat);m.castShadow=true;return m;};
+ const std=(c,e=0,x={})=>new THREE.MeshStandardMaterial(Object.assign({color:c,roughness:.45,metalness:.1,emissive:c,emissiveIntensity:e},x));
+ const dispose=o=>o.traverse(n=>{if(n.geometry&&n.geometry!==sphere)n.geometry.dispose();if(n.material){if(n.material.map)n.material.map.dispose();n.material.dispose();}});
+
+ const X0=-6,LEN=12,A=1.1,AMAX=1.45,I0=.12,YB=1.75,ZU=-.5,ZI=.5,Tw=6*TDC,NS=300;
+ const amp=I=>AMAX*I/(I+I0);
+ const sphere=new THREE.SphereGeometry(1,32,18);
+ const lanes={};
+ ['R','L','C'].forEach((k,n)=>{
+  const z=(n-1)*7.6,grp=new THREE.Group();grp.position.z=z;scene.add(grp);const L={grp,k};lanes[k]=L;
+  const col=new THREE.Color(CSS[k]);
+  const plat=new THREE.Mesh(new THREE.BoxGeometry(16.6,.3,3.6),std(0x143650,0,{roughness:.8}));plat.position.set(-.8,.15,.15);plat.receiveShadow=true;grp.add(plat);
+  const edge=new THREE.Mesh(new THREE.BoxGeometry(16.6,.08,.1),std(col,.6));edge.position.set(-.8,.31,1.97);grp.add(edge);
+  // componente
+  const cx=-8,cm=std(col,.25);const comp=new THREE.Group();
+  if(k==='R'){comp.add(new THREE.Mesh(new THREE.CylinderGeometry(.34,.34,1.25,24),std(0xe8d3a8,.05)));[0xff7a45,0x7a3cff,0x222222].forEach((c,i)=>{const r=new THREE.Mesh(new THREE.CylinderGeometry(.355,.355,.12,24),std(c,.15));r.position.y=.36-i*.28;comp.add(r);});}
+  else if(k==='L'){const hp=[];for(let j=0;j<=200;j++){const a=j/200*TAU*6;hp.push(new THREE.Vector3(.4*Math.cos(a),-.6+1.2*j/200,.4*Math.sin(a)));}comp.add(new THREE.Mesh(new THREE.TubeGeometry(new Poly(hp),400,.05,8,false),cm));comp.add(new THREE.Mesh(new THREE.CylinderGeometry(.23,.23,1.4,16),std(0x56606a)));}
+  else{for(const y of[-.16,.16]){const p=new THREE.Mesh(new THREE.BoxGeometry(1.05,.06,1.05),cm);p.position.y=y;comp.add(p);}for(const y of[-.5,.5]){const w=new THREE.Mesh(new THREE.CylinderGeometry(.04,.04,.6,8),std(0xb9cfdd));w.position.y=y;comp.add(w);}}
+  comp.position.set(cx,1.05,-.7);comp.traverse(o=>{if(o.isMesh)o.castShadow=true;});grp.add(comp);
+  { // bandeira baixinha com o nome
+   const fc=document.createElement('canvas');fc.width=700;fc.height=220;const g=fc.getContext('2d');
+   g.fillStyle=CSS[k];g.fillRect(0,0,700,220);g.fillStyle='rgba(0,0,0,.18)';g.fillRect(0,170,700,50);
+   g.fillStyle='#0b1d2b';g.textAlign='center';let fs=112;g.font=`600 ${fs}px Fredoka, sans-serif`;while(g.measureText(NAME[k].toUpperCase()).width>650){fs-=4;g.font=`600 ${fs}px Fredoka, sans-serif`;}g.fillText(NAME[k].toUpperCase(),350,122);
+   g.font='700 40px Nunito, sans-serif';g.fillStyle='#ffffff';g.fillText(k==='R'?'Empate: chegam juntas ao topo':k==='L'?'1.º Tensão  ·  2.º Corrente':'1.º Corrente  ·  2.º Tensão',350,206);
+   const ft=new THREE.CanvasTexture(fc);ft.anisotropy=8;
+   const FW=3.9,FH=1.23,geo=new THREE.PlaneGeometry(FW,FH,24,1);const flag=new THREE.Mesh(geo,new THREE.MeshStandardMaterial({map:ft,side:THREE.DoubleSide,roughness:.8}));
+   const px=-9.6,pz=1.62;flag.position.set(px+FW/2,1.5,pz);flag.castShadow=true;grp.add(flag);
+   const pole=new THREE.Mesh(new THREE.CylinderGeometry(.05,.05,1.95,10),std(0xdfe8ee));pole.position.set(px,.3+.975,pz);pole.castShadow=true;grp.add(pole);
+   const knob=new THREE.Mesh(sphere,std(0xffd166,.3));knob.scale.setScalar(.09);knob.position.set(px,2.28,pz);grp.add(knob);
+   L.flag={geo,base:Float32Array.from(geo.attributes.position.array),FW};
+  }
+  // fio com cargas
+  const wire=new THREE.Mesh(new THREE.CylinderGeometry(.035,.035,15,8),std(0x9fb9cc));wire.rotation.z=Math.PI/2;wire.position.set(-.6,.38,1.6);grp.add(wire);
+  L.dots=[];for(let j=0;j<30;j++){const d=new THREE.Mesh(sphere,std(0x3ec1f0,.7));d.scale.setScalar(.075);d.position.set(0,.38,1.6);grp.add(d);L.dots.push(d);}
+  // esferas e etiquetas
+  L.bU=new THREE.Mesh(sphere,std(0xffb703,.25));L.bU.scale.setScalar(.32);L.bU.castShadow=true;grp.add(L.bU);
+  L.bI=new THREE.Mesh(sphere,std(0x3ec1f0,.3));L.bI.scale.setScalar(.32);L.bI.castShadow=true;grp.add(L.bI);
+  L.sU=label('Tensão V','#ffb703',.52);L.sI=label('Corrente I','#3ec1f0',.52);grp.add(L.sU,L.sI);
+  L.tU=label('Topo!','#ffe08a',.55);L.tI=label('Topo!','#9fe4ff',.55);grp.add(L.tU,L.tI);L.flU=0;L.flI=0;
+  // DC (normalizado)
+  L.dc=new THREE.Group();grp.add(L.dc);
+  const xd=t=>X0+t/Tw*LEN,pU=[],pI=[];
+  for(let j=0;j<=NS;j++){const t=j/NS*Tw;pU.push(new THREE.Vector3(xd(t),j?YB+A:YB,ZU));pI.push(new THREE.Vector3(xd(t),j?YB+A*iDC(k,t):YB,ZI));}
+  L.dU=tube(pU,NS,.075,std(0xffb703,.25));L.dI=tube(pI,NS,.075,std(0x3ec1f0,.3));L.dc.add(L.dU,L.dI);
+  for(const zz of[ZU,ZI]){const zero=new THREE.Mesh(new THREE.BoxGeometry(LEN,.02,.02),std(0x6d8aa0));zero.position.set(0,YB,zz);L.dc.add(zero);}
+  const ls=label('ligou-se aqui','#bcd0de',.36);ls.position.set(X0,YB-.55,0);L.dc.add(ls);
+  L.ac=new THREE.Group();grp.add(L.ac);L.val=null;
+  if(k!=='R'){const g=new THREE.Group(),m=std(new THREE.Color(CSS[k]),.6);
+   const bar=new THREE.Mesh(new THREE.CylinderGeometry(.08,.08,1,8),m);bar.rotation.z=Math.PI/2;g.add(bar);
+   const cone=new THREE.Mesh(new THREE.ConeGeometry(.22,.5,12),m);g.add(cone);
+   const gU=new THREE.Mesh(new THREE.CylinderGeometry(.022,.022,1,6),std(0xffb703,.5)),gI=new THREE.Mesh(new THREE.CylinderGeometry(.022,.022,1,6),std(0x3ec1f0,.5));g.add(gU,gI);
+   const t=label(k==='L'?'Corrente ¼ de onda ATRÁS = 90°':'Corrente ¼ de onda À FRENTE = 90°',CSS[k],.62);g.add(t);grp.add(g);L.arr={g,bar,cone,gU,gI,t};}
+ });
+
+ // painel no tabuleiro: display da frequência + formulário
+ const pc=document.createElement('canvas');pc.width=2400;pc.height=600;const ptex=new THREE.CanvasTexture(pc);ptex.anisotropy=8;
+ const board=new THREE.Group();board.position.set(-.8,0,-13.6);scene.add(board);
+ const frame=new THREE.Mesh(new THREE.BoxGeometry(17,4.5,.3),std(0x0a1622,0,{roughness:.7}));frame.position.y=4.15;frame.castShadow=true;board.add(frame);
+ const face=new THREE.Mesh(new THREE.PlaneGeometry(16.6,4.15),new THREE.MeshBasicMaterial({map:ptex}));face.position.set(0,4.15,.16);board.add(face);
+ for(const x of[-7.6,7.6]){const leg=new THREE.Mesh(new THREE.BoxGeometry(.3,2,.3),std(0x2b3f50));leg.position.set(x,1,0);leg.castShadow=true;board.add(leg);}
+ function drawPanel(){const g=pc.getContext('2d'),W=pc.width,H=pc.height,x=X();
+  g.fillStyle='#10283a';g.fillRect(0,0,W,H);
+  // display LCD
+  const dw=760;g.fillStyle='#050d08';g.fillRect(30,30,dw,H-60);g.strokeStyle='#2c4a62';g.lineWidth=8;g.strokeRect(30,30,dw,H-60);
+  g.fillStyle='#7fa892';g.font='600 46px Fredoka, sans-serif';g.textAlign='left';g.fillText('FREQUÊNCIA',70,100);
+  g.fillText(S.mode==='AC'?'corrente alternada':'corrente contínua',70,H-70);
+  const ftxt=S.mode==='AC'?(S.f<1000?String(Math.round(S.f)):sig(S.f/1e3)):'0',unit=S.mode==='AC'&&S.f>=1000?'kHz':'Hz';
+  g.font='700 190px Orbitron, Fredoka, sans-serif';g.textAlign='right';g.fillStyle='rgba(255,183,3,.12)';g.fillText('8888',dw-150,370);
+  g.fillStyle='#ffb703';g.shadowColor='#ffb703';g.shadowBlur=28;g.fillText(ftxt,dw-150,370);g.shadowBlur=0;
+  g.font='700 70px Orbitron, Fredoka, sans-serif';g.textAlign='left';g.fillText(unit,dw-135,370);
+  // formulário
+  const fx=dw+90;g.textAlign='left';g.fillStyle='#ffffff';g.font='600 58px Fredoka, sans-serif';g.fillText('Formulário',fx,105);
+  g.fillStyle='#9fb6c7';g.font='600 40px Fredoka, sans-serif';g.fillText('V = 12 V (eficaz)   ·   I = V / X',fx+360,103);
+  const line=(y,col,lab,rest,res)=>{g.font='600 84px Fredoka, sans-serif';const lw=g.measureText(lab).width;
+   g.fillStyle=col;g.beginPath();g.roundRect(fx-12,y-74,lw+24,96,18);g.fill();g.fillStyle='#0b1d2b';g.fillText(lab,fx,y);
+   g.fillStyle='#eaf3f9';g.font='600 58px Fredoka, sans-serif';const rx=fx+lw+30;g.fillText(rest,rx,y);
+   if(res){const w2=g.measureText(rest).width;g.font='700 66px Fredoka, sans-serif';const rw=g.measureText(res).width;g.fillStyle='#ffd23f';g.beginPath();g.roundRect(rx+w2+14,y-62,rw+32,84,16);g.fill();g.fillStyle='#1b1300';g.fillText(res,rx+w2+30,y);}};
+  if(S.mode==='AC'){
+   line(232,'#b794ff','XL',`= 2πfL = 2π × ${sig(S.f,4)} × ${sig(S.L)} =`,fR(x.L));
+   line(362,'#3ad6b0','XC',`= 1/(2πfC) = 1/(2π × ${sig(S.f,4)} × ${sciC(S.C)}) =`,fR(x.C));
+   line(492,'#ff7a45','R',`(não depende da frequência) =`,fR(S.R));
+  }else{
+   line(232,'#b794ff','XL',`= 2π × 0 × L =`,'0 Ω  (é um fio)');
+   line(362,'#3ad6b0','XC',`= 1/(2π × 0 × C) =`,'∞  (circuito aberto)');
+   line(492,'#ff7a45','R','=',fR(S.R));
+  }
+  ptex.needsUpdate=true;}
+
+ function rebuild(){
+  drawPanel();const nc=nC(),lam=LEN/nc,x=X();
+  for(const k in lanes){const L=lanes[k];
+   L.grp.remove(L.ac);dispose(L.ac);L.ac=new THREE.Group();L.grp.add(L.ac);
+   const a=amp(V/x[k]),phi=PHI[k];L.a=a;L.lam=lam;
+   const yU=xx=>YB+A*Math.sin(TAU*(xx-X0)/lam),yI=xx=>YB+a*Math.sin(TAU*(xx-X0)/lam);
+   const pu=[],pi=[];for(let j=0;j<=500;j++){const xx=X0+LEN*j/500;pu.push(new THREE.Vector3(xx,yU(xx),ZU));pi.push(new THREE.Vector3(xx,yI(xx),ZI));}
+   L.ac.add(tube(pu,500,.07,std(0xffd166,.12)),tube(pi,500,.07,std(0x7fd6f5,.15)));
+   for(let j=0;j<=LEN;j++){const xx=X0+j;for(const[zz,f]of[[ZU,yU],[ZI,yI]]){const y=f(xx);if(y<.45)continue;const p=new THREE.Mesh(new THREE.CylinderGeometry(.025,.025,1,6),std(0x5d7a90));p.scale.y=y-.3;p.position.set(xx,.3+(y-.3)/2,zz);L.ac.add(p);}}
+   // marcas de pico (topos), alinhadas nas duas pistas
+   L.pk=[];const pin=(xx,y,zz,c,u)=>{const m=new THREE.Mesh(new THREE.ConeGeometry(.13,.32,14),std(c,.35));m.rotation.x=Math.PI;m.position.set(xx,y+.42,zz);L.ac.add(m);L.pk.push({m,x:xx,u});};
+   for(let j=0;j<nc+1;j++){const xx=X0+(j+.25)*lam;if(xx<=X0+LEN){pin(xx,YB+A,ZU,0xffb703,true);pin(xx,YB+a,ZI,0x3ec1f0,false);}}
+   // valor calculado
+   if(L.val){L.grp.remove(L.val);dispose(L.val);}
+   const txt=S.mode==='AC'?(k==='R'?`R = ${fR(S.R)}`:k==='L'?`XL = ${fR(x.L)}`:`XC = ${fR(x.C)}`)
+    :(k==='R'?`R = ${fR(S.R)}`:k==='L'?`τ = ${fT(S.L/S.R)}`:`τ = ${fT(S.R*S.C)}`);
+   L.val=label(txt,'#ffffff',.5);L.val.position.set(-8,2.35,-.7);L.grp.add(L.val);
+   L.ac.visible=S.mode==='AC';L.dc.visible=S.mode==='DC';
+  }
+ }
+
+ const fit=()=>{const w=stage.clientWidth,h=stage.clientHeight;if(!w||!h)return;Rn.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix();const nd=39/Math.pow(Math.min(1,cam.aspect/1.35),.8);if(Math.abs(nd-dist)>.5){dist=nd;resetCam();}};
+ const ro=new ResizeObserver(fit);ro.observe(stage);fit();resetCam();
+
+ const peaks=th=>Math.floor((th-Math.PI/2)/TAU);
+ let last=performance.now();
+ function tick(now){
+  const rdt=Math.min(.05,(now-last)/1000),dt=rdt*S.spd;last=now;
+  if(S.dirty){S.dirty=false;rebuild();}
+  if(S.play){
+   if(S.mode==='AC'){const o=S.th;S.th+=TAU*dt/PER();
+    for(const k in lanes){const L=lanes[k];if(peaks(S.th)>peaks(o))L.flU=1;if(peaks(S.th-PHI[k])>peaks(o-PHI[k]))L.flI=1;}
+    if(S.freeze){const kk=Math.ceil((o-Math.PI/2)/TAU-1e-9),top=Math.PI/2+kk*TAU;if(top>o&&top<=S.th){S.th=top;for(const k in lanes)lanes[k].flU=1;S.play=false;S.freeze=false;sync();}}}
+   else S.tdc+=dt;
+  }
+  const fu=S.th/TAU;
+  for(const k in lanes){const L=lanes[k];let x,xi,yu,yi,inow;
+   if(S.mode==='AC'){const lam=L.lam,kk=Math.max(1,Math.floor(LEN/lam+1e-6)),md=f=>(((f%kk)+kk)%kk),fi=fu-PHI[k]/TAU;
+    x=X0+md(fu)*lam;xi=X0+md(fi)*lam;yu=YB+A*Math.sin(S.th);yi=YB+L.a*Math.sin(S.th-PHI[k]);inow=L.a/AMAX*Math.sin(S.th-PHI[k]);
+    for(const p of L.pk){const on=Math.abs(p.x-(p.u?x:xi))<.3;p.m.material.emissiveIntensity=on?1.4:.35;p.m.scale.setScalar(on?1.5:1);}
+    if(L.arr){const A_=L.arr,xa=Math.min(x,xi),xb=Math.max(x,xi),ok=Math.abs(xb-xa-lam/4)<1e-3;A_.g.visible=ok;
+     if(ok){const yt=.62,dir=x>xi?1:-1,len=xb-xa; // seta da corrente para a tensão (L) ou da tensão para a corrente (C)
+      const from=k==='L'?xi:x,to=k==='L'?x:xi,sg=Math.sign(to-from);
+      A_.bar.scale.y=Math.max(.05,len-.4);A_.bar.position.set((xa+xb)/2-sg*.2,yt,1.05);A_.cone.rotation.z=sg>0?-Math.PI/2:Math.PI/2;A_.cone.position.set(to-sg*.2,yt,1.05);
+      const hU=yu-yt,hI=yi-yt;A_.gU.visible=hU>.05;A_.gI.visible=hI>.05;A_.gU.scale.y=Math.max(.01,hU);A_.gU.position.set(x,yt+hU/2,ZU);A_.gI.scale.y=Math.max(.01,hI);A_.gI.position.set(xi,yt+hI/2,ZI);
+      A_.t.position.set((xa+xb)/2,yt+.42,1.15);}}}
+   else{const te=Math.min(S.tdc,Tw);x=X0+te/Tw*LEN;yu=YB+A;yi=YB+A*iDC(k,te);inow=S.play?iDC(k,te):0;
+    xi=x;if(L.arr)L.arr.g.visible=false;const cnt=Math.max(1,Math.ceil(te/Tw*NS))*48;L.dU.geometry.setDrawRange(0,cnt);L.dI.geometry.setDrawRange(0,cnt);}
+   L.bU.position.set(x,yu,ZU);L.bI.position.set(xi,yi,ZI);
+   const close=Math.abs(x-xi)<1.6,up=!close||yu>=yi-.01;L.sU.position.set(x,yu+(up?.72:-.72),ZU);L.sI.position.set(xi,yi+(close&&up?-.72:.72),ZI);
+   if(S.play||S.mode==='AC'){L.flU=Math.max(0,L.flU-rdt*1.1);L.flI=Math.max(0,L.flI-rdt*1.1);}
+   if(!S.play&&S.mode==='AC'&&L.flU>0)L.flU=Math.max(L.flU,.99);
+   const show=S.mode==='AC';
+   L.tU.visible=show&&L.flU>0;L.tI.visible=show&&L.flI>0;
+   L.tU.material.opacity=Math.min(1,L.flU*1.6);L.tI.material.opacity=Math.min(1,L.flI*1.6);
+   L.tU.position.set(x,yu+1.35+.3*(1-L.flU),ZU);L.tI.position.set(xi,yi+(k==='R'&&L.flU>0?1.9:1.35)+.3*(1-L.flI),ZI);
+   if(L.flag){const F=L.flag,pa=F.geo.attributes.position,b=F.base,tt=now/1000;for(let v=0;v<pa.count;v++){const u=(b[v*3]+F.FW/2)/F.FW;pa.array[v*3+2]=b[v*3+2]+.09*u*Math.sin(TAU*u*1.3-tt*3.2);}pa.needsUpdate=true;}
+   if(S.play)S.flow[k]+=inow*dt*1.8;
+   const sp=.5,o=((S.flow[k]%sp)+sp)%sp;L.dots.forEach((d,j)=>{d.position.x=-8+o+j*sp;});
+  }
+  ctl.update();Rn.render(scene,cam);requestAnimationFrame(tick);
+ }
+ requestAnimationFrame(tick);
+}
+}
+</script>
+</body>
+</html>

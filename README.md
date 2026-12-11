@@ -57,19 +57,33 @@ Regra para memorizar: **CIVIL**
 - Controlo de velocidade (🐢 / 🐇) e pausa.
 - Regra CIVIL e 4 perguntas de autoavaliação.
 
+## Estrutura do repositório
+
+```
+index.html                    ← página inicial: escolher a versão
+corrida-um-tabuleiro.html     ← um tabuleiro de cada vez (recomendada para a aula)
+corrida-tres-tabuleiros.html  ← os três tabuleiros juntos (visão geral / síntese)
+README.md
+```
+
+As duas animações têm um botão **«← Início»** para voltar à página inicial.
+
 ## Como usar
 
 ### Abrir diretamente
-1. Descarrega o ficheiro `index.html`.
-2. Abre-o num navegador recente (Chrome, Edge, Firefox ou Safari).
+1. Descarrega os três ficheiros `.html` para a mesma pasta.
+2. Abre o `index.html` num navegador recente (Chrome, Edge, Firefox ou Safari).
 
 É preciso **ligação à internet**, porque a biblioteca 3D ([three.js](https://threejs.org/)) e os tipos de letra são carregados a partir da internet.
 
 ### Publicar com GitHub Pages
-1. Coloca o `index.html` na raiz do repositório.
+1. Coloca os três ficheiros `.html` na raiz do repositório.
 2. Vai a **Settings → Pages**.
 3. Em *Source*, escolhe **Deploy from a branch**, depois a branch `main` e a pasta `/ (root)`, e carrega em **Save**.
-4. Ao fim de um ou dois minutos, a animação fica disponível em `https://<utilizador>.github.io/<repositorio>/`.
+4. Ao fim de um ou dois minutos, fica tudo disponível:
+   - página inicial: `https://<utilizador>.github.io/<repositorio>/`
+   - um tabuleiro de cada vez: `…/<repositorio>/corrida-um-tabuleiro.html`
+   - três tabuleiros juntos: `…/<repositorio>/corrida-tres-tabuleiros.html`
 
 ## Sugestão de exploração na aula
 
