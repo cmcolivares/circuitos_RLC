@@ -57,12 +57,18 @@ Regra para memorizar: **CIVIL**
 - Controlo de velocidade (🐢 / 🐇) e pausa.
 - Regra CIVIL e 4 perguntas de autoavaliação.
 
+## 🎬 Vídeo tutorial
+
+[Ver o tutorial (tutorial.mp4)](tutorial.mp4): em 1 minuto e meio mostra como navegar entre tabuleiros, usar os botões de ação e mudar a frequência, R, L e C. O vídeo também aparece na página inicial.
+
 ## Estrutura do repositório
 
 ```
 index.html                    ← página inicial: escolher a versão
 corrida-um-tabuleiro.html     ← um tabuleiro de cada vez (recomendada para a aula)
 corrida-tres-tabuleiros.html  ← os três tabuleiros juntos (visão geral / síntese)
+tutorial.mp4                  ← vídeo tutorial (1 min 32 s), também incorporado na página inicial
+tutorial.jpg                  ← imagem de capa do vídeo
 README.md
 ```
 

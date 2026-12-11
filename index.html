@@ -29,6 +29,9 @@ a.card:hover,a.card:focus-visible{transform:translateY(-3px);border-color:var(--
 .tag{align-self:flex-start;font:600 14px Fredoka,sans-serif;padding:4px 12px;border-radius:999px;color:#0b1d2b}
 .card ul{margin:0;padding-left:1.2em;color:var(--mut)}.card li{margin:.2em 0}
 .go{margin-top:auto;align-self:flex-start;font:600 18px Fredoka,sans-serif;background:var(--U);color:#2a1d00;border-radius:12px;padding:10px 20px}
+section.tut{max-width:1150px;width:100%;margin:0 auto;padding:0 max(5vw,18px) 40px}
+.tut h2{font-size:28px;margin-bottom:6px}.tut p{color:var(--mut);margin:0 0 14px}
+.tut video{width:100%;max-width:960px;display:block;border-radius:16px;border:2px solid #234560;background:#000}
 footer{padding:18px max(5vw,18px) 26px;text-align:center;color:var(--mut);font-size:15px}
 footer b{font-family:Fredoka,sans-serif;font-weight:600;color:#ffd77a;font-size:17px}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
@@ -69,6 +72,12 @@ footer b{font-family:Fredoka,sans-serif;font-weight:600;color:#ffd77a;font-size:
   <span class="go">Abrir ▶</span>
  </a>
 </main>
+
+<section class="tut">
+ <h2>▶ Vê primeiro o tutorial</h2>
+ <p>Em 1 minuto e meio ficas a saber usar os botões, navegar entre tabuleiros e mudar os valores.</p>
+ <video src="tutorial.mp4" poster="tutorial.jpg" controls preload="metadata" playsinline></video>
+</section>
 
 <footer><b>By Prof. Eng. C. Olivares</b><br>Eletricidade e Eletrónica</footer>
 </body>
